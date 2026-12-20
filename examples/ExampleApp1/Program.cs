@@ -17,12 +17,10 @@ public class Program
 
         var builder = Host.CreateApplicationBuilder(args);
 
-        builder.Services.AddLogging(loggingBuilder =>
-        {
-            loggingBuilder
-                .AddFilter("Microsoft.Hosting.Lifetime", LogLevel.None)
-                .AddSimpleConsole(opts => opts.SingleLine = true);
-        });
+        builder.Logging
+            .AddFilter("Microsoft", LogLevel.None)
+            .ClearProviders() // Stops logging to the Windows Event Log.
+            .AddSimpleConsole(opts => opts.SingleLine = true);
 
         builder.Services.AddSingleton(messagePump.ThreadAccessor);
 
