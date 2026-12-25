@@ -1,7 +1,6 @@
 #include "HiddenWindowInterop.h"
 #include "HiddenWindowNative.h"
 #include <memory>
-#include <optional>
 #include <unordered_map>
 #include <vector>
 #include <Windows.h>

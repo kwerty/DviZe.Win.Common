@@ -4,7 +4,6 @@
 #include "HiddenWindowNative.h"
 #include "main.h"
 #include <msclr/gcroot.h>
-#include <msclr/marshal.h>
 #include <msclr/marshal_cppstd.h>
 #include <optional>
 #include <string>
