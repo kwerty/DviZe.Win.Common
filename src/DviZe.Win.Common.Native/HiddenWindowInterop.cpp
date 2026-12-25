@@ -1,78 +1,39 @@
 #include "pch.h"
+#include "HiddenWindowEvent.h"
+#include "HiddenWindowInterop.h"
+#include "HiddenWindowNative.h"
 #include "main.h"
 #include <msclr/gcroot.h>
 #include <msclr/marshal.h>
 #include <msclr/marshal_cppstd.h>
 #include <optional>
 #include <string>
-#include <unordered_map>
-#include <vector>
 #include <Windows.h>
 
 using namespace Kwerty::DviZe::Win;
 using namespace msclr;
 using namespace System;
 
-namespace
+std::optional<LRESULT> InvokeCallback(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam, void* managedCallback)
 {
-	struct HiddenWindowHandler
-	{
-		HWND hwnd;
-		std::optional<UINT> msg;
-		gcroot<Action<HiddenWindowEvent^>^> callback;
-	};
+	auto evt = gcnew HiddenWindowEvent(
+		IntPtr((void*)hWnd),
+		msg,
+		IntPtr((void*)wParam),
+		IntPtr((void*)lParam)
+	);
 
-	unsigned int nextHandlerId;
-	std::unordered_map<unsigned int, HiddenWindowHandler> handlers;
-	std::vector<const HiddenWindowHandler*> fastIter;
-}
+	auto& callback = *static_cast<gcroot<Action<HiddenWindowEvent^>^>*>(managedCallback);
+	callback->Invoke(evt);
 
-static LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
-	for (const auto* handler : fastIter)
-	{
-		if (handler->hwnd != hWnd)
-		{
-			continue;
-		}
-
-		if (handler->msg.has_value()
-			&& handler->msg.value() != msg)
-		{
-			continue;
-		}
-
-		auto evt = gcnew HiddenWindowEvent(
-			IntPtr((void*)hWnd),
-			msg,
-			IntPtr((void*)wParam),
-			IntPtr((void*)lParam)
-		);
-
-		handler->callback->Invoke(evt);
-
-		if (evt->ReturnValue.HasValue)
-		{
-			return (LRESULT)evt->ReturnValue.Value.ToPointer();
-		}
-	}
-
-	return DefWindowProc(hWnd, msg, wParam, lParam);
-}
-
-static void RebuildFastIter()
-{
-	fastIter = {};
-
-	for (const auto& [_, handler] : handlers)
-	{
-		fastIter.push_back(&handler);
-	}
+	return evt->ReturnValue.HasValue
+		? std::optional<LRESULT>((LRESULT)evt->ReturnValue.Value.ToPointer())
+		: std::nullopt;
 }
 
 namespace Kwerty::DviZe::Win
 {
-	private ref class HiddenWindowNativeExtensions abstract sealed
+	private ref class HiddenWindowInterop abstract sealed
 	{
 	public:
 		static IntPtr CreateHiddenWindow(String^ className, String^ windowName)
@@ -83,7 +44,7 @@ namespace Kwerty::DviZe::Win
 			auto wndClass = WNDCLASSEX
 			{
 				.cbSize = sizeof(WNDCLASSEX),
-				.lpfnWndProc = &WndProc,
+				.lpfnWndProc = &HiddenWindowNative::WndProc,
 				.lpszClassName = classNameNative.c_str(),
 			};
 
@@ -123,25 +84,18 @@ namespace Kwerty::DviZe::Win
 			auto hwndNative = reinterpret_cast<HWND>(hwnd.ToPointer());
 			auto msgNative = msg.HasValue ? std::optional<UINT>(msg.Value) : std::nullopt;
 
-			auto handlerId = nextHandlerId++;
-
-			handlers[handlerId] = HiddenWindowHandler
+			return HiddenWindowNative::RegisterHandler(HiddenWindowHandler
 			{
 				.hwnd = hwndNative,
 				.msg = msgNative,
-				.callback = gcroot<Action<HiddenWindowEvent^>^>(callback)
-			};
-
-			RebuildFastIter();
-
-			return handlerId;
+				.managedCallback = new gcroot<Action<HiddenWindowEvent^>^>(callback),
+			});
 		}
 
 		static void UnregisterHandler(UInt32 id)
 		{
-			handlers.erase(id);
-
-			RebuildFastIter();
+			auto callback = static_cast<gcroot<Action<HiddenWindowEvent^>^>*>(HiddenWindowNative::UnregisterHandler(id));
+			delete callback;
 		}
 	};
 }

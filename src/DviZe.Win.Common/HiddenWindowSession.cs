@@ -21,7 +21,7 @@ internal sealed class HiddenWindowSession(HiddenWindowOptions options, IThreadAc
 
         try
         {
-            hwnd = HiddenWindowNativeExtensions.CreateHiddenWindow(options.ClassName, options.WindowName);
+            hwnd = HiddenWindowInterop.CreateHiddenWindow(options.ClassName, options.WindowName);
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == ERROR_CLASS_ALREADY_EXISTS)
         {
@@ -35,6 +35,6 @@ internal sealed class HiddenWindowSession(HiddenWindowOptions options, IThreadAc
     {
         await threadAccessor.UIThread;
 
-        HiddenWindowNativeExtensions.DestroyHiddenWindow(hwnd, options.ClassName);
+        HiddenWindowInterop.DestroyHiddenWindow(hwnd, options.ClassName);
     }
 }

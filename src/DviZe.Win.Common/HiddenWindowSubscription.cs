@@ -17,7 +17,7 @@ internal sealed class HiddenWindowSubscription(uint? msg, Action<HiddenWindowEve
 
         await threadAccessor.UIThread;
 
-        handlerRegistrationId = HiddenWindowNativeExtensions.RegisterHandler(session.hwnd, msg, callback);
+        handlerRegistrationId = HiddenWindowInterop.RegisterHandler(session.hwnd, msg, callback);
 
         startingContext.Complete();
         session.StoppingToken.Register(() => Context.TryStop());
@@ -27,7 +27,7 @@ internal sealed class HiddenWindowSubscription(uint? msg, Action<HiddenWindowEve
     {
         await threadAccessor.UIThread;
 
-        HiddenWindowNativeExtensions.UnregisterHandler(handlerRegistrationId);
+        HiddenWindowInterop.UnregisterHandler(handlerRegistrationId);
 
         sessionReleaser.Dispose();
     }

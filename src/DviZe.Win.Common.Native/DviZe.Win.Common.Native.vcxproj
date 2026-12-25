@@ -79,13 +79,25 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="HiddenWindowEvent.h" />
+    <ClInclude Include="HiddenWindowInterop.h" />
+    <ClInclude Include="HiddenWindowNative.h" />
     <ClInclude Include="main.h" />
+    <ClInclude Include="MessagePumpNative.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
-    <ClCompile Include="HiddenWindowNativeExtensions.cpp" />
-    <ClCompile Include="MessagePumpNativeExtensions.cpp" />
+    <ClCompile Include="HiddenWindowInterop.cpp" />
+    <ClCompile Include="HiddenWindowNative.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="MessagePumpInterop.cpp" />
+    <ClCompile Include="MessagePumpNative.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>

@@ -19,7 +19,7 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
         threadPoolAwaitable = new IThreadAccessor.ThreadPoolAwaitable(this);
         uiThreadAwaitable = new IThreadAccessor.UIThreadAwaitable(this);
         uiThreadId = Environment.CurrentManagedThreadId;
-        MessagePumpNativeExtensions.SetUIThread();
+        MessagePumpInterop.SetUIThread();
     }
 
     public IThreadAccessor ThreadAccessor => this;
@@ -45,7 +45,7 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
                         break;
                     }
 
-                    if (!MessagePumpNativeExtensions.Run())
+                    if (!MessagePumpInterop.Run())
                     {
                         break; // Shouldn't happen, unless user does something weird (eg.. calls PostQuitMessage).
                     }
@@ -100,7 +100,7 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
 
         if (this.state == State.Running)
         {
-            MessagePumpNativeExtensions.Wake();
+            MessagePumpInterop.Wake();
         }
     }
 
@@ -110,7 +110,7 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
         {
             queue.CompleteAdding();
 
-            MessagePumpNativeExtensions.Wake();
+            MessagePumpInterop.Wake();
 
             instance = null;
         }
