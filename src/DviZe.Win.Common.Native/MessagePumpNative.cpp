@@ -15,7 +15,7 @@ BOOL MessagePumpNative::Run(DWORD* error)
         }
 
         if (result == 0
-            || msg.message == WM_APP) // Wake.
+            || (msg.hwnd == NULL && msg.message == WM_APP)) // Wake.
         {
             return result;
         }
