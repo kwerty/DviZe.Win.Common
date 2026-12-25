@@ -19,7 +19,6 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
         threadPoolAwaitable = new IThreadAccessor.ThreadPoolAwaitable(this);
         uiThreadAwaitable = new IThreadAccessor.UIThreadAwaitable(this);
         uiThreadId = Environment.CurrentManagedThreadId;
-        MessagePumpInterop.SetUIThread();
     }
 
     public IThreadAccessor ThreadAccessor => this;
@@ -122,6 +121,8 @@ public sealed class MessagePump : SynchronizationContext, IThreadAccessor, IDisp
         {
             throw new InvalidOperationException();
         }
+
+        MessagePumpInterop.SetUIThread();
 
         return new InstallAwaitable(instance);
     }
