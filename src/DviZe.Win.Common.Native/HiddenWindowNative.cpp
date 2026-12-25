@@ -1,5 +1,6 @@
 #include "HiddenWindowInterop.h"
 #include "HiddenWindowNative.h"
+#include <memory>
 #include <optional>
 #include <unordered_map>
 #include <vector>
@@ -9,12 +10,14 @@ namespace
 {
     unsigned int nextHandlerId;
     std::unordered_map<unsigned int, HiddenWindowHandler> handlers;
-    std::vector<const HiddenWindowHandler*> fastIter;
+    auto fastIter = std::make_shared<const std::vector<const HiddenWindowHandler*>>();
 }
 
 LRESULT HiddenWindowNative::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    for (const auto* handler : fastIter)
+    auto fastIter = ::fastIter;
+
+    for (const auto* handler : *fastIter)
     {
         if (handler->hwnd != hWnd)
         {
@@ -40,12 +43,14 @@ LRESULT HiddenWindowNative::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM l
 
 static void RebuildFastIter()
 {
-    fastIter = {};
+    auto fastIter = std::make_shared<std::vector<const HiddenWindowHandler*>>();
 
     for (const auto& [_, handler] : handlers)
     {
-        fastIter.push_back(&handler);
+        fastIter->push_back(&handler);
     }
+
+    ::fastIter = fastIter;
 }
 
 unsigned int HiddenWindowNative::RegisterHandler(HiddenWindowHandler handler)
